@@ -341,6 +341,17 @@ add_action('wp_abilities_api_init', function () {
                     $page_ids[] = $formatted['object_id'];
                 } elseif (!empty($input['include_posts']) && $formatted['is_post'] && $formatted['object_id'] > 0) {
                     $page_ids[] = $formatted['object_id'];
+                } elseif ($formatted['type'] === 'custom' && !empty($formatted['url'])) {
+                    // Resolve custom menu URLs to local pages/posts when possible
+                    $resolved = url_to_postid($formatted['url']);
+                    if ($resolved > 0) {
+                        $resolved_post = get_post($resolved);
+                        if ($resolved_post && $resolved_post->post_type === 'page') {
+                            $page_ids[] = $resolved;
+                        } elseif (!empty($input['include_posts']) && $resolved_post && $resolved_post->post_type === 'post') {
+                            $page_ids[] = $resolved;
+                        }
+                    }
                 }
             }
 
