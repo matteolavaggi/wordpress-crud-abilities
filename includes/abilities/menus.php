@@ -342,14 +342,17 @@ add_action('wp_abilities_api_init', function () {
                 } elseif (!empty($input['include_posts']) && $formatted['is_post'] && $formatted['object_id'] > 0) {
                     $page_ids[] = $formatted['object_id'];
                 } elseif ($formatted['type'] === 'custom' && !empty($formatted['url'])) {
-                    // Resolve custom menu URLs to local pages/posts when possible
-                    $resolved = url_to_postid($formatted['url']);
-                    if ($resolved > 0) {
-                        $resolved_post = get_post($resolved);
-                        if ($resolved_post && $resolved_post->post_type === 'page') {
-                            $page_ids[] = $resolved;
-                        } elseif (!empty($input['include_posts']) && $resolved_post && $resolved_post->post_type === 'post') {
-                            $page_ids[] = $resolved;
+                    // Resolve custom menu URLs to local pages (ignore in-page hashes)
+                    $clean_url = preg_replace('/#.*$/', '', $formatted['url']);
+                    if ($clean_url && $clean_url !== '/' && !preg_match('#https?://[^/]+/?$#', $clean_url)) {
+                        $resolved = url_to_postid($clean_url);
+                        if ($resolved > 0) {
+                            $resolved_post = get_post($resolved);
+                            if ($resolved_post && $resolved_post->post_type === 'page') {
+                                $page_ids[] = $resolved;
+                            } elseif (!empty($input['include_posts']) && $resolved_post && $resolved_post->post_type === 'post') {
+                                $page_ids[] = $resolved;
+                            }
                         }
                     }
                 }
@@ -367,6 +370,28 @@ add_action('wp_abilities_api_init', function () {
 
             $page_ids = array_values(array_unique(array_filter(array_map('intval', $page_ids))));
             $page_ids = array_slice($page_ids, 0, $max_pages);
+
+            // Top up with top-level published pages if menu yields fewer than max
+            if (count($page_ids) < $max_pages) {
+                $extra = get_posts([
+                    'post_type'      => 'page',
+                    'post_status'    => 'publish',
+                    'post_parent'    => 0,
+                    'orderby'        => 'menu_order',
+                    'order'          => 'ASC',
+                    'posts_per_page' => $max_pages,
+                    'fields'         => 'ids',
+                ]);
+                foreach ($extra as $eid) {
+                    $eid = (int) $eid;
+                    if (!in_array($eid, $page_ids, true)) {
+                        $page_ids[] = $eid;
+                    }
+                    if (count($page_ids) >= $max_pages) {
+                        break;
+                    }
+                }
+            }
 
             $pages = [];
             foreach ($page_ids as $pid) {
