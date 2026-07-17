@@ -13,8 +13,8 @@
  * @wordpress-plugin
  * Plugin Name:       WordPress CRUD Abilities
  * Plugin URI:        https://github.com/matteolavaggi/wordpress-crud-abilities
- * Description:       Standard CRUD abilities for posts, pages, media, users, and taxonomies. Works with Abilities API and MCP Adapter.
- * Version:           1.0.0
+ * Description:       Content CRUD abilities for the Abilities API (posts, pages, media, users, taxonomies, settings). Ready for MCP Adapter — no official WP content abilities package yet.
+ * Version:           1.1.0
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Matteo Lavaggi
@@ -34,7 +34,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin constants
-define('WCRUD_VERSION', '1.0.0');
+define('WCRUD_VERSION', '1.1.0');
 define('WCRUD_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WCRUD_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -63,6 +63,7 @@ add_action('plugins_loaded', function () {
     require_once WCRUD_PLUGIN_DIR . 'includes/categories.php';
     require_once WCRUD_PLUGIN_DIR . 'includes/abilities/posts.php';
     require_once WCRUD_PLUGIN_DIR . 'includes/abilities/pages.php';
+    require_once WCRUD_PLUGIN_DIR . 'includes/abilities/menus.php';
     require_once WCRUD_PLUGIN_DIR . 'includes/abilities/media.php';
     require_once WCRUD_PLUGIN_DIR . 'includes/abilities/taxonomies.php';
     require_once WCRUD_PLUGIN_DIR . 'includes/abilities/users.php';
